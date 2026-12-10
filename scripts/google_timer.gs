@@ -39,7 +39,8 @@ function collectNow() {
   const code = res.getResponseCode();
   if (code >= 200 && code < 300) return;
   const hint = {
-    401: '토큰이 틀렸거나 만료되었습니다.',
+    401: '토큰이 틀렸거나 만료되었습니다.' + (/^github_pat_\w{82}$/.test(token) ? '' :
+      ' 저장된 값이 토큰 모양이 아닙니다 (지금 ' + token.length + '자, 정상은 github_pat_ 로 시작하는 93자).'),
     403: '토큰에 spower-tms 저장소의 Actions 쓰기(Read and write) 권한이 없습니다.',
     404: '토큰에서 spower-tms 저장소를 선택하지 않았습니다.',
   }[code] || res.getContentText().slice(0, 200);
