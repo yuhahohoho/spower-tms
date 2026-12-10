@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>에스파워 TMS 가동 현황</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230f172a'/><path d='M9 1 4 9h4l-1 6 5-8H8z' fill='%23fbbf24'/></svg>">
-  <link rel="stylesheet" href="./assets/style.css?v=20261210">
+  <link rel="stylesheet" href="./assets/style.css?v=20261210b">
 </head>
 <body>
   <div class="container">
@@ -35,6 +35,21 @@
     <!-- 실시간 현황 -->
     <section class="kpi-grid" id="liveGrid"></section>
 
+    <!-- 요일별 가동률 예측 -->
+    <section class="card card-slim">
+      <div class="card-head">
+        <h2>요일별 가동률 예측</h2>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--weekday)"></i>평일</span>
+          <span><i class="dot" style="background:var(--saturday)"></i>토요일</span>
+          <span><i class="dot" style="background:var(--holiday)"></i>휴일</span>
+          <span id="legendAssumed"><i class="dot dot-hatch"></i>가정값</span>
+        </div>
+      </div>
+      <svg id="barChart" class="chart" height="140" role="img" aria-label="요일별 가동률 예측"></svg>
+      <div class="hm-foot"><span id="basisNote"></span></div>
+    </section>
+
     <!-- 2주 단위 가동 현황 -->
     <section class="card">
       <div class="card-head">
@@ -45,7 +60,6 @@
           <button class="btn btn-ghost" id="btnNewer">다음 2주 ›</button>
         </div>
       </div>
-      <div class="stats" id="twoWeekStats"></div>
       <div class="legend legend-row">
             <span><i class="dot lv-2"></i>2기 가동</span>
             <span><i class="dot lv-1"></i>1기 가동</span>
@@ -81,38 +95,12 @@
       </div>
     </section>
 
-    <!-- 주간 예측 -->
-    <section class="kpi-grid" id="forecastGrid"></section>
-
-    <section class="grid-2 single" id="chartGrid">
-      <div class="card">
-        <div>
-          <div class="card-head">
-            <h2>요일별 가동 예측</h2>
-            <div class="head-tools">
-              <div class="legend">
-                <span><i class="dot" style="background:var(--weekday)"></i>평일</span>
-                <span><i class="dot" style="background:var(--saturday)"></i>토요일</span>
-                <span><i class="dot" style="background:var(--holiday)"></i>휴일</span>
-                <span><i class="dot dot-hatch"></i>가정값</span>
-              </div>
-              <div class="seg" id="segMetric">
-                <button data-v="gcal" class="active">열량(Gcal)</button>
-                <button data-v="rate">가동률(%)</button>
-              </div>
-            </div>
-          </div>
-          <svg id="barChart" class="chart" height="255" role="img" aria-label="요일별 가동 예측"></svg>
-        </div>
-        <div class="basis-note" id="basisNote"></div>
-      </div>
-
       <!-- PC에서 실행할 때만 나타남 (공개 홈페이지에는 표시되지 않음) -->
-      <div class="card" id="actualCard" hidden>
+      <section class="card" id="actualCard" hidden>
         <div>
           <div class="card-head">
             <h2>당사 실측 수열 실적 (Gcal)</h2>
-            <span class="tag-warn">이 PC에서만 보임</span>
+            <span class="legend"><span id="actualSum"></span><span class="tag-warn">이 PC에서만 보임</span></span>
           </div>
           <svg id="actualChart" class="chart" height="225" role="img" aria-label="당사 실측 수열 실적"></svg>
         </div>
@@ -126,8 +114,7 @@
           </form>
           <div class="add-hint">공개 홈페이지에는 나오지 않습니다. 확정값은 상위 폴더의 당사수열_비공개/actual_receipts.csv에 적어 주세요.</div>
         </div>
-      </div>
-    </section>
+      </section>
 
     </div>
 
@@ -188,7 +175,7 @@
           <div>공공데이터포털 한국환경공단 굴뚝 TMS의 ㈜에스파워 1·2호기 30분 자료. NOx가 측정되면 가동, ‘가동중지’면 정지, 점검·미수신은 확인불가로 봅니다. <span id="importNote"></span></div>
         </div>
         <div class="audit-item">
-          <div class="a-title"><span>예상 열생산량</span><span class="tag-info">추정</span></div>
+          <div class="a-title"><span>환산열량</span><span class="tag-info">추정</span></div>
           <div>2기 환산 가동시간 × 300 Gcal/h. TMS에는 열량이 없으므로, 가동 중 항상 최대 열출력이라고 가정한 상한값입니다.</div>
         </div>
       </div>
@@ -197,6 +184,6 @@
     <footer>휴세스(HUCES) 운영팀 · 에스파워 TMS 가동 현황</footer>
   </div>
   <div id="tip" role="tooltip" hidden></div>
-  <script src="./assets/app.js?v=20261210"></script>
+  <script src="./assets/app.js?v=20261210b"></script>
 </body>
 </html>

@@ -18,7 +18,6 @@ let view = 'main';          // main | month
 let twoWeekPage = 0;        // 0 = 최근 2주, 1 = 그 이전 2주 …
 let month = null;           // 선택한 달 'YYYY-MM'
 let trendHours = 24;
-let chartMetric = 'gcal';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -254,20 +253,12 @@ function renderTwoWeeks() {
   twoWeekPage = Math.min(twoWeekPage, maxPage);
   const end = days.length - twoWeekPage * 14;
   const rows = days.slice(Math.max(0, end - 14), end);
-  const t = aggregate(rows);
 
   $('btnOlder').disabled = twoWeekPage >= maxPage;
   $('btnNewer').disabled = twoWeekPage === 0;
   $('twoWeekRange').textContent = `${rows[0].label} ~ ${rows[rows.length - 1].label}${twoWeekPage ? '' : ' · 최근'}`;
-  const stat = (name, value, sub) => `<div class="stat"><span>${name}</span><b>${value}</b><em>${sub}</em></div>`;
-  $('twoWeekStats').innerHTML = !t.basis ? '<div class="stat"><em>이 기간에는 수집된 자료가 없습니다.</em></div>' :
-    stat('2기 환산 가동시간', `${t.hours.toFixed(1)}h`, `가동률 ${t.rate.toFixed(1)}%`) +
-    stat('1호기', `${t.unit[0].toFixed(1)}h`, `가동률 ${t.unitRate[0].toFixed(1)}%`) +
-    stat('2호기', `${t.unit[1].toFixed(1)}h`, `가동률 ${t.unitRate[1].toFixed(1)}%`) +
-    stat('환산열량 (최대)', `${num(Math.round(t.gcal))} Gcal`, '가동시간 × 300 Gcal/h') +
-    stat('확인된 시간', `${num(Math.round(t.observed))}h`, `${num(Math.round(t.expected))}시간 중 ${Math.round(ratio(t.observed, t.expected))}%`);
   $('heatmapGrid').innerHTML = heatmapHtml(rows);
-  $('heatmapNote').textContent = `최근 날짜가 위입니다. ${estimateNote(t)}`;
+  $('heatmapNote').textContent = `최근 날짜가 위입니다. ${estimateNote(aggregate(rows))}`;
 }
 
 /* ---------------------------------------------------------------- 월별 가동현황 */
@@ -359,52 +350,36 @@ function localReceipts() {
   try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { return {}; }
 }
 
-function renderForecastCards() {
-  const { summary: s, meta } = data;
-  const tag = s.assumed_days ? ` <span class="tag-warn">${s.assumed_days === 7 ? '가정값' : `${s.assumed_days}일 가정값`}</span>` : '';
-  const acts = privateReceipts ? receipts() : [];
-  const sum = acts.reduce((a, r) => a + r.gcal, 0);
-  const span = acts.length ? `${acts[0].date}~${acts[acts.length - 1].date}, ${acts.length}일` : '자료 없음';
-  $('forecastGrid').innerHTML =
-    card('k-main', `주간 예상 열생산량${tag}`, `${num(s.total_gcal)} Gcal`, `${meta.period}<br>${s.total_hours.toFixed(1)}h (2기 환산) · 일평균 ${num(s.avg_daily_gcal)} Gcal`) +
-    card('k-rate', `주간 평균 가동률${tag}`, `${s.avg_rate_pct.toFixed(1)}%`, `평일 ${s.weekday_rate_pct.toFixed(1)}% · 주말 ${s.weekend_rate_pct.toFixed(1)}%`) +
-    card('k-range', `일일 예측 최고 / 최저${tag}`, `${num(s.max_day.gcal)} / ${num(s.min_day.gcal)} Gcal`, `최고 ${s.max_day.date} · 최저 ${s.min_day.date}`) +
-    (!privateReceipts ? '' : card('k-act', `당사 실측 수열 (${span})`, `${num(sum)} Gcal`, acts.length ? `일평균 ${num((sum / acts.length).toFixed(1))} Gcal · 최고 ${num(Math.max(...acts.map(r => r.gcal)))} Gcal` : ''));
+function renderForecast() {
+  const assumed = data.summary.assumed_days;
+  $('legendAssumed').hidden = !assumed;
+  $('basisNote').textContent = assumed
+    ? `※ 빗금 막대 ${assumed}일은 실측이 아닌 가정 패턴입니다. TMS 자료가 하루 단위로 쌓이면 실측 평균으로 자동 교체됩니다.`
+    : '※ 최근 14일 TMS 실측의 같은 요일 평균 (없으면 평일·주말 평균)';
 
-  $('basisNote').textContent = s.assumed_days
-    ? `※ 빗금 막대 ${s.assumed_days}일은 실측이 아닌 가정 패턴입니다. TMS 자료가 하루 단위로 쌓이면 실측 평균으로 자동 교체됩니다.`
-    : '※ 최근 14일 TMS 실측의 동일 요일 평균(없으면 평일·주말 평균) 가동시간 × 300 Gcal/h';
-}
-
-function renderForecastChart() {
-  const svg = $('barChart'), H = 255, W = chartWidth(svg, H), L = 44, B = 208, T = 24;
-  const isRate = chartMetric === 'rate';
-  const maxV = isRate ? 100 : data.meta.max_daily_gcal;
-  const y = v => B - v / maxV * (B - T);
-
+  const svg = $('barChart'), H = 140, W = chartWidth(svg, H), L = 38, B = 102, T = 20;
+  const y = v => B - v / 100 * (B - T);
   let html = hatchDefs('hatch');
-  (isRate ? [0, 25, 50, 75, 100] : [0, 1800, 3600, 5400, 7200]).forEach(v => {
-    html += gridLine(L, W - 4, y(v)) + text(L - 6, y(v) + 4, isRate ? v + '%' : num(v), 'ax', 'end');
-  });
+  [0, 50, 100].forEach(v => { html += gridLine(L, W - 4, y(v)) + text(L - 6, y(v) + 4, v + '%', 'ax', 'end'); });
   const step = (W - L - 8) / data.forecast.length, barW = Math.min(40, step * 0.6);
   data.forecast.forEach((r, i) => {
-    const cx = L + 4 + step * (i + 0.5), val = isRate ? r.rate_pct : r.gcal, top = y(val);
+    const cx = L + 4 + step * (i + 0.5), top = y(r.rate_pct);
     const fill = r.measured ? DAY_COLOR[r.day_type] : `url(#hatch-${r.day_type})`;
-    const tip = `<b>${esc(r.date)} ${esc(r.day_type)}</b><br>${num(r.gcal)} Gcal · ${r.rate_pct.toFixed(1)}% · ${r.hours.toFixed(1)}h<br>${esc(r.basis)}`;
-    html += bar(cx, barW, top, B, `fill="${fill}"`);
-    html += text(cx, top - 6, isRate ? `${r.rate_pct.toFixed(0)}%` : num(r.gcal), 'val');
-    html += text(cx, B + 17, r.date.slice(0, 5), 'lbl') + text(cx, B + 33, step < 58 ? r.date.slice(6, 7) : `${r.date.slice(6, 7)} · ${r.hours.toFixed(0)}h`, 'ax');
-    html += `<rect x="${cx - step / 2}" y="${T}" width="${step}" height="${B - T + 36}" fill="transparent" data-tip="${esc(tip)}"/>`;
+    const tip = `<b>${esc(r.date)} ${esc(r.day_type)}</b><br>가동률 ${r.rate_pct.toFixed(1)}% · ${r.hours.toFixed(1)}h<br>${esc(r.basis)}`;
+    html += bar(cx, barW, top, B, `fill="${fill}"`) + text(cx, top - 5, `${r.rate_pct.toFixed(0)}%`, 'val');
+    html += text(cx, B + 16, r.date.slice(0, 5), 'lbl') + text(cx, B + 31, r.date.slice(6, 7), 'ax');
+    html += `<rect x="${cx - step / 2}" y="${T}" width="${step}" height="${B - T + 34}" fill="transparent" data-tip="${esc(tip)}"/>`;
   });
   svg.innerHTML = html;
 }
 
 function renderActualChart() {
   $('actualCard').hidden = !privateReceipts;
-  $('chartGrid').classList.toggle('single', !privateReceipts);
   if (!privateReceipts) return;
   const svg = $('actualChart'), H = 225, W = chartWidth(svg, H), L = 44, B = 190, T = 22;
   const all = receipts(), list = all.slice(-Math.max(4, Math.floor((W - L) / 48)));
+  const sum = all.reduce((a, r) => a + r.gcal, 0);
+  $('actualSum').textContent = all.length ? `${all[0].date}~${all[all.length - 1].date}, ${all.length}일 합계 ${num(sum)} Gcal · 일평균 ${num((sum / all.length).toFixed(1))} Gcal` : '';
   $('btnClearActual').hidden = !Object.keys(localReceipts()).length;
   if (!list.length) { svg.innerHTML = text(W / 2, H / 2, '등록된 수열 실적이 없습니다', 'ax'); return; }
   const maxV = niceMax(Math.max(...list.map(r => r.gcal), 100) * 1.1);
@@ -443,7 +418,7 @@ function renderAll() {
   renderLive();
   $('importNote').textContent = imported ? `${imported.map(d => d.slice(2).replaceAll('-', '.')).join('~')} 자료는 기존 TMS 홈페이지의 수집 기록을 불러온 것이며, 측정값이 비어 있던 시간은 정지로 추정했습니다.` : '';
   if (view === 'month') { renderMonth(); return; }
-  renderTwoWeeks(); renderTrend(); renderForecastCards(); renderActualChart(); renderForecastChart();
+  renderTwoWeeks(); renderTrend(); renderForecast(); renderActualChart();
 }
 
 function setView(v) {
@@ -525,7 +500,6 @@ $('monthTable').addEventListener('click', ev => {
   if (m) { month = m; renderMonth(); $('viewMonth').scrollIntoView({ behavior: 'smooth' }); }
 });
 bindSegment('segTrend', v => { trendHours = +v; renderTrend(); });
-bindSegment('segMetric', v => { chartMetric = v; renderForecastChart(); });
 
 $('formActual').addEventListener('submit', ev => {
   ev.preventDefault();
