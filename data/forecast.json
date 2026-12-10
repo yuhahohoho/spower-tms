@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated_at": "2026-12-11 00:13",
+  "generated_at": "2026-12-11 00:43",
   "today": "2026-12-11",
   "period": "2026.12.11(금) ~ 12.17(목)",
   "max_hourly_gcal": 300.0,
@@ -10,38 +10,31 @@
   "history_days": 14
  },
  "live": {
-  "measured_at": "2026-12-10 23:00",
+  "measured_at": "2026-12-10 23:30",
   "first_at": "2026-10-01 11:00",
-  "slot_count": 3240,
+  "slot_count": 3241,
   "units": [
    {
     "name": "1호기",
-    "status": "확인불가",
+    "status": "정지",
     "nox": null,
-    "raw": "측정자료확인중",
-    "measured_at": "2026-12-10 23:00",
-    "since": "2026-12-10 22:00",
+    "raw": "측정자료확인중(가동중지)",
+    "measured_at": "2026-12-10 23:30",
+    "since": "2026-12-10 23:30",
     "since_exact": true
    },
    {
     "name": "2호기",
-    "status": "확인불가",
+    "status": "정지",
     "nox": null,
-    "raw": "측정자료확인중",
-    "measured_at": "2026-12-10 23:00",
-    "since": "2026-12-10 22:00",
+    "raw": "측정자료확인중(가동중지)",
+    "measured_at": "2026-12-10 23:30",
+    "since": "2026-12-10 23:30",
     "since_exact": true
    }
   ]
  },
  "trend": [
-  {
-   "t": "2026-12-07 23:00",
-   "u1": null,
-   "u2": null,
-   "s1": "정지",
-   "s2": "정지"
-  },
   {
    "t": "2026-12-07 23:30",
    "u1": null,
@@ -1049,6 +1042,13 @@
    "u2": null,
    "s1": "확인불가",
    "s2": "확인불가"
+  },
+  {
+   "t": "2026-12-10 23:30",
+   "u1": null,
+   "u2": null,
+   "s1": "정지",
+   "s2": "정지"
   }
  ],
  "forecast": [
@@ -1111,26 +1111,26 @@
    "day_type": "평일",
    "basis": "실측 동일 요일 2일 평균",
    "measured": true,
-   "hours": 17.9,
-   "gcal": 5370,
-   "rate_pct": 74.6
+   "hours": 17.7,
+   "gcal": 5310,
+   "rate_pct": 73.8
   }
  ],
  "summary": {
-  "total_gcal": 28500,
-  "total_hours": 95.0,
-  "avg_daily_gcal": 4071,
-  "avg_rate_pct": 56.5,
-  "weekday_rate_pct": 67.5,
+  "total_gcal": 28440,
+  "total_hours": 94.8,
+  "avg_daily_gcal": 4063,
+  "avg_rate_pct": 56.4,
+  "weekday_rate_pct": 67.3,
   "weekend_rate_pct": 29.2,
   "max_day": {
    "date": "12/17(목)",
    "day_type": "평일",
    "basis": "실측 동일 요일 2일 평균",
    "measured": true,
-   "hours": 17.9,
-   "gcal": 5370,
-   "rate_pct": 74.6
+   "hours": 17.7,
+   "gcal": 5310,
+   "rate_pct": 73.8
   },
   "min_day": {
    "date": "12/13(일)",
