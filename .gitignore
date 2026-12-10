@@ -1,0 +1,6 @@
+*api_key*.txt
+actual_receipts*.csv
+__pycache__/
+_site/
+*.tmp
+.claude/
