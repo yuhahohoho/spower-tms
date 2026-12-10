@@ -201,7 +201,7 @@ body {
 .hm-label.is-sun { color: var(--holiday); }
 .hm-sum { background: var(--panel-dark); color: var(--weekday); font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; }
 .lv-2 { background: #0284c7; color: #fff; }
-.lv-1 { background: #3b82f6; color: #eff6ff; opacity: 0.72; }
+.lv-1 { background: #164e75; color: #bae6fd; }
 .lv-0 { background: #0f172a; color: #475569; border: 1px solid #1e293b; }
 
 .hm-foot {
@@ -268,3 +268,41 @@ footer { text-align: center; color: var(--muted); font-size: 11.5px; margin-top:
 #forecastGrid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .grid-2.single { grid-template-columns: minmax(0, 1fr); }
 .grid-2 .card[hidden] { display: none; }
+
+/* ---- 탭·2주 단위·월별 ---- */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+.tabs button { background: none; border: none; border-bottom: 3px solid transparent; color: var(--muted); font: inherit; font-size: 14.5px; font-weight: 700; padding: 8px 16px 7px; margin-bottom: -1px; cursor: pointer; }
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-selected="true"] { color: #fff; border-bottom-color: var(--weekday); }
+.header { border-bottom: none; padding-bottom: 0; margin-bottom: 10px; }
+.tabs button:focus-visible, select:focus-visible, .month-table button:focus-visible { outline: 2px solid var(--weekday); outline-offset: 2px; }
+
+.pager { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.btn:disabled { opacity: 0.35; cursor: default; }
+.btn-ghost:disabled:hover { background: var(--panel); }
+.month-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.month-bar select { background: var(--panel); color: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; font: inherit; font-size: 14px; font-weight: 700; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.stat { background: var(--panel-dark); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; }
+.stat span, .stat em { font-size: 11.5px; color: var(--muted); font-style: normal; }
+.stat b { font-size: 17px; color: #fff; }
+.legend-row { margin-bottom: 8px; }
+
+.chart .empty { fill: none; stroke: #475569; stroke-width: 1; stroke-dasharray: 3 3; }
+.table-wrap { overflow-x: auto; }
+.month-table { width: 100%; min-width: 860px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.month-table th, .month-table td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.month-table thead th { color: var(--muted); font-size: 11.5px; font-weight: 600; }
+.month-table th:first-child { text-align: left; }
+.month-table tr.on { background: rgba(56,189,248,0.10); }
+.month-table button { background: none; border: none; color: var(--weekday); font: inherit; font-weight: 700; cursor: pointer; padding: 0; }
+.month-table button:hover { text-decoration: underline; }
+@media (max-width: 520px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card .pager { width: 100%; justify-content: space-between; }
+  .card .pager b { order: -1; flex-basis: 100%; }
+  #monthGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  #monthGrid .kpi { padding: 12px; }
+  #monthGrid .k-val, .stat b { font-size: 18px; }
+}

@@ -12,9 +12,11 @@ TMS_DIR = DATA_DIR / "tms"          # 월별 원본 CSV 누적 폴더 (YYYY-MM.c
 
 KST = timezone(timedelta(hours=9))  # GitHub 서버는 UTC라서 반드시 한국시간을 명시
 STACKS = {"1": "1호기", "2": "2호기"}
-CSV_FIELDS = ["mesure_dt", "stack_code", "status", "nox_ppm", "raw_value", "collected_at"]
+# source: 빈칸 = 공공 API로 직접 수집, 값이 있으면 다른 곳에서 불러온 과거 자료
+CSV_FIELDS = ["mesure_dt", "stack_code", "status", "nox_ppm", "raw_value", "collected_at", "source"]
 
 RUN, STOP, UNKNOWN = "가동", "정지", "확인불가"
+NO_VALUE = "값 없음"                  # 불러온 과거 자료에서 측정값이 비어 있던 칸 (정지로 추정)
 
 
 def now_kst() -> datetime:

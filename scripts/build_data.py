@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-홈페이지 데이터(data/forecast.json) 생성기
+홈페이지 데이터 생성기
+  data/forecast.json  실시간 현황·NOx 추이·주간 예측
+  data/history.json   수집을 시작한 날부터 오늘까지의 일별 가동 기록 (2주 단위·월별 화면용)
 
 입력
   data/tms/YYYY-MM.csv             API로 쌓은 30분 단위 실측 (collect_tms.py가 작성)
@@ -17,7 +19,7 @@ import sys
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 
-from tms_common import DATA_DIR, RUN, STACKS, STOP, load_rows, now_kst
+from tms_common import DATA_DIR, NO_VALUE, RUN, STACKS, STOP, load_rows, now_kst
 
 UNIT_GCAL_H = 150.0
 MAX_HOURLY = UNIT_GCAL_H * len(STACKS)   # 300 Gcal/h
@@ -73,37 +75,54 @@ def load_manual(name: str) -> dict:
 
 
 # ---------------------------------------------------------------- 계산
-def build_day(d: date, slots: dict, manual: dict) -> dict:
-    """하루치: 시간대별 가동 대수(null=미수집)와 2기 환산 가동시간"""
-    onoff = {RUN: 1, STOP: 0}
-    by_hour = {s: [[] for _ in range(24)] for s in STACKS}
-    known = running = 0
-    for dt, units in slots.items():
-        if dt.date() != d:
-            continue
-        vals = {s: onoff.get(units[s][0]) if s in units else None for s in STACKS}
-        for s, v in vals.items():
-            if v is not None:
-                by_hour[s][dt.hour].append(v)
-        if None not in vals.values():     # 1·2호기 모두 확인된 시점만 집계
-            known += 1
-            running += sum(vals.values())
+def slot_code(units: dict, stack: str) -> str:
+    """30분 한 칸의 상태: 1 가동 / 0 정지 / e 정지(추정) / ? 확인불가 / . 미수집"""
+    if stack not in units:
+        return "."
+    status, _, raw = units[stack]
+    if status == RUN:
+        return "1"
+    if status == STOP:
+        return "e" if raw == NO_VALUE else "0"
+    return "?"
 
-    hourly = {s: [sum(v) / len(v) if v else None for v in hrs] for s, hrs in by_hour.items()}
-    pattern = [None if any(hourly[s][h] is None for s in STACKS) else sum(hourly[s][h] for s in STACKS)
-               for h in range(24)]
+
+def build_day(d: date, day_slots: dict, manual: dict) -> dict:
+    """하루치: 호기별 30분 상태 48칸과 가동시간"""
+    codes = {s: ["."] * SLOTS_PER_DAY for s in STACKS}
+    for dt, units in day_slots.items():
+        for s in STACKS:
+            codes[s][dt.hour * 2 + dt.minute // 30] = slot_code(units, s)
     row = {"iso_date": d.isoformat(), "label": label(d), "day_type": day_type(d)}
 
-    if known < COMPLETE_SLOTS and d in manual:
+    # 1·2호기 모두 가동/정지가 확인된 칸만 집계
+    known = [v for v in zip(*codes.values()) if all(c in "10e" for c in v)]
+    complete = len(known) >= COMPLETE_SLOTS
+    if not complete and d in manual:
         pattern = manual[d]
-        return {**row, "source": "수기", "pattern": pattern, "units": {}, "complete": True,
-                "observed_h": 24.0, **metrics(sum(pattern) / len(STACKS))}
+        two, one = pattern.count(2), pattern.count(1)
+        return {**row, "source": "수기", "pattern": pattern, "complete": True, "observed_h": 24.0,
+                "two_h": two, "one_h": one, **metrics(two + one / 2)}
 
-    complete = known >= COMPLETE_SLOTS
     # 완전한 날은 빠진 몇 칸을 비율로 보정해 24시간 기준으로, 아니면 관측된 만큼만
-    hours = running / len(STACKS) / known * 24 if complete else running / len(STACKS) * 24 / SLOTS_PER_DAY
-    return {**row, "source": "TMS" if known else None, "pattern": pattern, "units": hourly, "complete": complete,
-            "observed_h": round(known * 24 / SLOTS_PER_DAY, 1), **metrics(hours)}
+    per_slot = 24 / (len(known) if complete else SLOTS_PER_DAY)
+    on = [v.count("1") for v in known]
+    unit_h = [round(sum(v[i] == "1" for v in known) * per_slot, 2) for i in range(len(STACKS))]
+    return {**row, "source": "TMS" if known else None, "units": ["".join(c) for c in codes.values()],
+            "complete": complete, "observed_h": len(known) * 24 / SLOTS_PER_DAY, "unit_h": unit_h,
+            "two_h": round(on.count(2) * per_slot, 2), "one_h": round(on.count(1) * per_slot, 2),
+            **metrics(sum(on) * per_slot / len(STACKS))}
+
+
+def build_history(slots: dict, today: date) -> list:
+    """수집을 시작한 날(최소 14일 전)부터 오늘까지 하루도 빠짐없이"""
+    by_day = defaultdict(dict)
+    for dt, units in slots.items():
+        by_day[dt.date()][dt] = units
+    manual = load_manual("tms_recent_14d.csv")
+    start = min([today - timedelta(days=HISTORY_DAYS - 1), *(d for d in by_day if d <= today)])
+    return [build_day(start + timedelta(days=i), by_day[start + timedelta(days=i)], manual)
+            for i in range((today - start).days + 1)]
 
 
 def build_live(slots: dict) -> dict:
@@ -168,12 +187,13 @@ def build_forecast(today: date, history: list) -> list:
     return out
 
 
-def build_dataset() -> dict:
+def build_dataset() -> tuple:
+    """(forecast.json 내용, history.json 내용)"""
     now = now_kst()
     today = now.date()
     slots = load_slots()
-    manual = load_manual("tms_recent_14d.csv")
-    history = [build_day(today - timedelta(days=i), slots, manual) for i in range(HISTORY_DAYS - 1, -1, -1)]
+    days = build_history(slots, today)
+    history = days[-HISTORY_DAYS:]
     fc = build_forecast(today, history)
 
     def avg_rate(rows):
@@ -183,7 +203,7 @@ def build_dataset() -> dict:
     measured_days = sum(r["measured"] for r in fc)
     hi, lo = max(fc, key=lambda r: r["gcal"]), min(fc, key=lambda r: r["gcal"])
     end = today + timedelta(days=6)
-    return {
+    forecast = {
         "meta": {
             "generated_at": now.strftime("%Y-%m-%d %H:%M"),
             "today": today.isoformat(),
@@ -194,7 +214,6 @@ def build_dataset() -> dict:
         },
         "live": build_live(slots),
         "trend": build_trend(slots),
-        "history": history,
         "forecast": fc,
         "summary": {
             "total_gcal": total, "total_hours": round(sum(r["hours"] for r in fc), 1),
@@ -205,14 +224,20 @@ def build_dataset() -> dict:
             "measured_days": measured_days, "assumed_days": len(fc) - measured_days,
         },
     }
+    imported = [r["mesure_dt"] for r in load_rows().values() if r.get("source")]
+    return forecast, {"imported": [min(imported)[:10], max(imported)[:10]] if imported else None, "days": days}
+
+
+def write_json(name: str, data: dict, **kw) -> None:
+    (DATA_DIR / name).write_text(json.dumps(data, ensure_ascii=False, **kw) + "\n", encoding="utf-8")
 
 
 def build() -> dict:
-    data = build_dataset()
-    out = DATA_DIR / "forecast.json"
-    out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    data, history = build_dataset()
+    write_json("forecast.json", data, indent=1)
+    write_json("history.json", history, separators=(",", ":"))
     s = data["summary"]
-    print(f"[완료] forecast.json · 최근 측정 {data['live']['measured_at']} · "
+    print(f"[완료] 최근 측정 {data['live']['measured_at']} · 가동 기록 {len(history['days'])}일 · "
           f"주간 예측 {s['total_gcal']:,} Gcal (실측 근거 {s['measured_days']}일 / 가정 {s['assumed_days']}일)")
     return data
 

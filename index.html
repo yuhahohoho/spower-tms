@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>에스파워 TMS 가동 현황</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230f172a'/><path d='M9 1 4 9h4l-1 6 5-8H8z' fill='%23fbbf24'/></svg>">
-  <link rel="stylesheet" href="./assets/style.css">
+  <link rel="stylesheet" href="./assets/style.css?v=20261210">
 </head>
 <body>
   <div class="container">
@@ -26,8 +26,38 @@
 
     <div class="banner" id="banner" role="status" hidden></div>
 
+    <nav class="tabs" role="tablist" aria-label="화면 선택">
+      <button role="tab" id="tabMain" aria-controls="viewMain" aria-selected="true">가동 현황</button>
+      <button role="tab" id="tabMonth" aria-controls="viewMonth" aria-selected="false">월별 가동현황</button>
+    </nav>
+
+    <div id="viewMain" role="tabpanel" aria-labelledby="tabMain">
     <!-- 실시간 현황 -->
     <section class="kpi-grid" id="liveGrid"></section>
+
+    <!-- 2주 단위 가동 현황 -->
+    <section class="card">
+      <div class="card-head">
+        <h2>2주 단위 가동 현황</h2>
+        <div class="pager">
+          <button class="btn btn-ghost" id="btnOlder">‹ 이전 2주</button>
+          <b id="twoWeekRange"></b>
+          <button class="btn btn-ghost" id="btnNewer">다음 2주 ›</button>
+        </div>
+      </div>
+      <div class="stats" id="twoWeekStats"></div>
+      <div class="legend legend-row">
+            <span><i class="dot lv-2"></i>2기 가동</span>
+            <span><i class="dot lv-1"></i>1기 가동</span>
+            <span><i class="dot lv-0"></i>정지</span>
+            <span><i class="dot lv-none"></i>미수집</span>
+      </div>
+      <div class="heatmap-wrap"><div class="heatmap" id="heatmapGrid"></div></div>
+      <div class="hm-foot">
+        <span id="heatmapNote"></span>
+        <span>오른쪽 값은 2기 환산 가동시간입니다. 하루의 83% 이상 수집된 날만 예측에 씁니다.</span>
+      </div>
+    </section>
 
     <!-- NOx 추이 -->
     <section class="card">
@@ -48,24 +78,6 @@
       <div class="hm-foot">
         <span id="trendNote"></span>
         <a id="rawLink" href="#" download>이번 달 원본 CSV 받기</a>
-      </div>
-    </section>
-
-    <!-- 히트맵 -->
-    <section class="card">
-      <div class="card-head">
-        <h2>최근 14일 시간대별 가동 현황</h2>
-        <div class="legend">
-          <span><i class="dot lv-2"></i>2기 가동</span>
-          <span><i class="dot lv-1"></i>1기 가동</span>
-          <span><i class="dot lv-0"></i>정지</span>
-          <span><i class="dot lv-none"></i>미수집</span>
-        </div>
-      </div>
-      <div class="heatmap-wrap"><div class="heatmap" id="heatmapGrid"></div></div>
-      <div class="hm-foot">
-        <span id="heatmapNote"></span>
-        <span>오른쪽 값은 2기 환산 가동시간입니다. 하루의 83% 이상 수집된 날만 예측에 씁니다.</span>
       </div>
     </section>
 
@@ -117,13 +129,63 @@
       </div>
     </section>
 
+    </div>
+
+    <!-- 월별 가동현황 -->
+    <div id="viewMonth" role="tabpanel" aria-labelledby="tabMonth" hidden>
+      <div class="month-bar">
+        <div class="pager">
+          <button class="btn btn-ghost" id="btnPrevMonth" aria-label="이전 달">‹</button>
+          <select id="selMonth" aria-label="월 선택"></select>
+          <button class="btn btn-ghost" id="btnNextMonth" aria-label="다음 달">›</button>
+        </div>
+        <button class="btn btn-ghost" id="btnMonthCsv">이 달 CSV 저장</button>
+      </div>
+
+      <section class="kpi-grid" id="monthGrid"></section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>일별 가동시간 (2기 환산)</h2>
+          <div class="legend">
+            <span><i class="dot" style="background:var(--weekday)"></i>평일</span>
+            <span><i class="dot" style="background:var(--saturday)"></i>토요일</span>
+            <span><i class="dot" style="background:var(--holiday)"></i>휴일</span>
+            <span><i class="dot dot-hatch"></i>일부만 수집</span>
+            <span><i class="dot lv-none"></i>미수집</span>
+          </div>
+        </div>
+        <svg id="monthChart" class="chart" height="230" role="img" aria-label="일별 2기 환산 가동시간"></svg>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>시간대별 가동 현황</h2>
+          <div class="legend">
+            <span><i class="dot lv-2"></i>2기 가동</span>
+            <span><i class="dot lv-1"></i>1기 가동</span>
+            <span><i class="dot lv-0"></i>정지</span>
+            <span><i class="dot lv-none"></i>미수집</span>
+          </div>
+        </div>
+        <div class="heatmap-wrap"><div class="heatmap" id="monthHeatmap"></div></div>
+        <div class="hm-foot"><span id="monthNote"></span></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>월별 비교</h2></div>
+        <div class="table-wrap"><table class="month-table" id="monthTable"></table></div>
+        <div class="hm-foot"><span>가동률은 1·2호기 상태가 모두 확인된 시간을 기준으로 계산합니다. 환산열량은 가동 중 항상 최대 열출력(300 Gcal/h)이라고 가정한 상한값입니다.</span></div>
+      </section>
+    </div>
+
     <!-- 출처 -->
     <section class="card" style="margin-bottom:0;">
       <div class="card-head"><h2>데이터 출처와 계산 기준</h2></div>
       <div class="audit-grid">
         <div class="audit-item">
           <div class="a-title"><span>가동 여부</span><span class="tag-ok">실측</span></div>
-          <div>공공데이터포털 한국환경공단 굴뚝 TMS의 ㈜에스파워 1·2호기 30분 자료. NOx가 측정되면 가동, ‘가동중지’면 정지, 점검·미수신은 확인불가로 봅니다.</div>
+          <div>공공데이터포털 한국환경공단 굴뚝 TMS의 ㈜에스파워 1·2호기 30분 자료. NOx가 측정되면 가동, ‘가동중지’면 정지, 점검·미수신은 확인불가로 봅니다. <span id="importNote"></span></div>
         </div>
         <div class="audit-item">
           <div class="a-title"><span>예상 열생산량</span><span class="tag-info">추정</span></div>
@@ -135,6 +197,6 @@
     <footer>휴세스(HUCES) 운영팀 · 에스파워 TMS 가동 현황</footer>
   </div>
   <div id="tip" role="tooltip" hidden></div>
-  <script src="./assets/app.js"></script>
+  <script src="./assets/app.js?v=20261210"></script>
 </body>
 </html>
