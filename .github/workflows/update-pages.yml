@@ -7,12 +7,18 @@ on:
   push:
     branches: ["main"]
   workflow_dispatch:
+    inputs:
+      timer:
+        description: "구글 타이머가 부를 때만 켬 (새 측정값이 없으면 배포를 건너뜀)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+# 타이머 실행이 대기 중인 배포를 밀어내지 않도록 줄을 따로 세운다
 concurrency:
-  group: tms-pages
+  group: ${{ (github.event_name == 'schedule' || inputs.timer) && 'tms-timer' || 'tms-pages' }}
   cancel-in-progress: false
 
 jobs:
@@ -26,30 +32,35 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: TMS API 수집
+      - name: 수집하고 저장하기
+        id: save
         env:
           TMS_API_KEY: ${{ secrets.TMS_API_KEY }}
-        run: python3 scripts/collect_tms.py
-
-      - name: 홈페이지 데이터 생성
-        run: python3 scripts/build_data.py
-
-      - name: 새 데이터 저장
-        id: save
+          TIMER: ${{ inputs.timer }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ -z "$(git status --porcelain -- data/tms)" ]; then
-            echo "새 측정값이 없어 배포를 건너뜁니다."
-            echo "deploy=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
-          if ! git diff --cached --quiet; then
-            git commit -m "TMS 데이터 자동 갱신"
-            git pull --rebase origin "$GITHUB_REF_NAME"
-            git push origin "HEAD:$GITHUB_REF_NAME"
-          fi
+          # PC 수집과 동시에 올려 충돌하면 최신 상태에서 다시 수집한다
+          for try in 1 2 3; do
+            git fetch -q origin "$GITHUB_REF_NAME"
+            git reset -q --hard FETCH_HEAD
+            # 타이머는 10분마다 돌므로 API 장애 때 실패 메일이 쏟아지지 않게 하고, 알림은 GitHub 예약 실행에 맡긴다
+            python3 scripts/collect_tms.py || [ "$TIMER" = "true" ]
+            if [ "$GITHUB_EVENT_NAME" = "schedule" ] || [ "$TIMER" = "true" ]; then
+              if [ -z "$(git status --porcelain -- data/tms)" ]; then
+                echo "새 측정값이 없어 배포를 건너뜁니다."
+                echo "deploy=false" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+            fi
+            python3 scripts/build_data.py
+            git add data
+            if git diff --cached --quiet; then break; fi
+            git commit -q -m "TMS 데이터 자동 갱신"
+            if git push -q origin "HEAD:$GITHUB_REF_NAME"; then break; fi
+            if [ "$try" = 3 ]; then echo "::error::저장 충돌이 계속되어 멈춥니다."; exit 1; fi
+            sleep 5
+          done
           echo "deploy=true" >> "$GITHUB_OUTPUT"
 
   deploy:
@@ -57,6 +68,9 @@ jobs:
     if: needs.collect.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    concurrency:
+      group: tms-deploy
+      cancel-in-progress: false
     permissions:
       contents: read
       pages: write
