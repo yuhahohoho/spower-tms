@@ -5,38 +5,53 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>에스파워 TMS 가동 현황</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230f172a'/><path d='M9 1 4 9h4l-1 6 5-8H8z' fill='%23fbbf24'/></svg>">
-  <link rel="stylesheet" href="./assets/style.css?v=20261210b">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23001f3f'/><path d='M9 1 4 9h4l-1 6 5-8H8z' fill='%23fbbf24'/></svg>">
+  <link rel="stylesheet" href="./assets/style.css?v=20261211a">
 </head>
 <body>
-  <div class="container">
-    <header class="header">
-      <div>
-        <h1>에스파워(S-Power) TMS 가동 현황</h1>
-        <div class="sub">한국환경공단 굴뚝 TMS 공공 API 자동 수집 · 배출구당 150 Gcal/h × 2기 = 최대 300 Gcal/h</div>
-      </div>
-      <div class="header-right">
+  <header class="header">
+    <div class="container">
+      <h1>에스파워 TMS</h1>
+      <div class="sub">기준: <b id="asOf">불러오는 중…</b> | 한국환경공단 굴뚝 TMS 자동 수집</div>
+      <nav class="tabs" role="tablist" aria-label="화면 선택">
+        <button role="tab" id="tabMain" aria-controls="viewMain" aria-selected="true">가동 현황<span aria-hidden="true">›</span></button>
+        <button role="tab" id="tabMonth" aria-controls="viewMonth" aria-selected="false">월별 가동현황<span aria-hidden="true">›</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="topbar">
+      <div class="top-note" id="topNote"></div>
+      <div class="tool-box">
         <span class="pill" id="pillLive">불러오는 중…</span>
-        <div class="actions">
-          <button class="btn" id="btnRefresh">지금 새로고침</button>
-          <button class="btn btn-ghost" id="btnExport">예측 CSV 저장</button>
-        </div>
+        <button class="btn btn-ghost" id="btnExport">예측 CSV 저장</button>
+        <button class="btn" id="btnRefresh">새로고침</button>
       </div>
-    </header>
+    </div>
 
     <div class="banner" id="banner" role="status" hidden></div>
 
-    <nav class="tabs" role="tablist" aria-label="화면 선택">
-      <button role="tab" id="tabMain" aria-controls="viewMain" aria-selected="true">가동 현황</button>
-      <button role="tab" id="tabMonth" aria-controls="viewMonth" aria-selected="false">월별 가동현황</button>
-    </nav>
+    <details class="notes" id="notes" open>
+      <summary>굴뚝 TMS 측정값으로 가동 여부를 추정한 자료로, 실제 운전 실적과 다를 수 있음</summary>
+      <ul>
+        <li><b>현재상태</b> : <span class="st st-run">가동</span>(NOx 측정) &nbsp;/&nbsp; <span class="st st-stop">– 정지</span>(가동중지) &nbsp;/&nbsp; <span class="st st-unk">▲ 확인불가</span>(점검·미수신·자료 확인 중)</li>
+        <li><b>측정자료</b> : 공공데이터포털 한국환경공단 굴뚝 TMS의 ㈜에스파워 1·2호기 30분 자료로, 실제 시각보다 약 1~1.5시간 늦게 공개됨</li>
+        <li><b>2기 환산</b> : 1·2호기 가동시간의 평균 &nbsp;/&nbsp; <b>환산열량</b> : 2기 환산 가동시간 × 300 Gcal/h. 가동 중 항상 최대 열출력(배출구당 150 Gcal/h)이라고 가정한 상한값</li>
+        <li><b>※ 표시</b> : 확인불가 또는 미수집 시간이 섞인 값</li>
+        <li id="importNote"></li>
+      </ul>
+    </details>
 
     <div id="viewMain" role="tabpanel" aria-labelledby="tabMain">
     <!-- 실시간 현황 -->
-    <section class="kpi-grid" id="liveGrid"></section>
+    <section class="card">
+      <div class="card-head"><h2>호기별 가동 현황</h2></div>
+      <div class="table-wrap"><table class="data-table live-table" id="liveTable"></table></div>
+    </section>
 
     <!-- 요일별 가동률 예측 -->
-    <section class="card card-slim">
+    <section class="card">
       <div class="card-head">
         <h2>요일별 가동률 예측</h2>
         <div class="legend">
@@ -46,7 +61,7 @@
           <span id="legendAssumed"><i class="dot dot-hatch"></i>가정값</span>
         </div>
       </div>
-      <svg id="barChart" class="chart" height="140" role="img" aria-label="요일별 가동률 예측"></svg>
+      <div class="frame"><svg id="barChart" class="chart" height="140" role="img" aria-label="요일별 가동률 예측"></svg></div>
       <div class="hm-foot"><span id="basisNote"></span></div>
     </section>
 
@@ -88,7 +103,7 @@
           </div>
         </div>
       </div>
-      <svg id="trendChart" class="chart" height="220" role="img" aria-label="1·2호기 NOx 농도 추이"></svg>
+      <div class="frame"><svg id="trendChart" class="chart" height="220" role="img" aria-label="1·2호기 NOx 농도 추이"></svg></div>
       <div class="hm-foot">
         <span id="trendNote"></span>
         <a id="rawLink" href="#" download>이번 달 원본 CSV 받기</a>
@@ -102,7 +117,7 @@
             <h2>당사 실측 수열 실적 (Gcal)</h2>
             <span class="legend"><span id="actualSum"></span><span class="tag-warn">이 PC에서만 보임</span></span>
           </div>
-          <svg id="actualChart" class="chart" height="225" role="img" aria-label="당사 실측 수열 실적"></svg>
+          <div class="frame"><svg id="actualChart" class="chart" height="225" role="img" aria-label="당사 실측 수열 실적"></svg></div>
         </div>
         <div>
           <form class="add-actual" id="formActual">
@@ -120,16 +135,19 @@
 
     <!-- 월별 가동현황 -->
     <div id="viewMonth" role="tabpanel" aria-labelledby="tabMonth" hidden>
-      <div class="month-bar">
-        <div class="pager">
-          <button class="btn btn-ghost" id="btnPrevMonth" aria-label="이전 달">‹</button>
-          <select id="selMonth" aria-label="월 선택"></select>
-          <button class="btn btn-ghost" id="btnNextMonth" aria-label="다음 달">›</button>
+      <section class="card">
+        <div class="card-head">
+          <h2 id="monthTitle">월별 가동 현황</h2>
+          <div class="pager">
+            <span>조회월:</span>
+            <button class="btn btn-ghost" id="btnPrevMonth" aria-label="이전 달">‹</button>
+            <select id="selMonth" aria-label="월 선택"></select>
+            <button class="btn btn-ghost" id="btnNextMonth" aria-label="다음 달">›</button>
+            <button class="btn" id="btnMonthCsv">이 달 CSV 저장</button>
+          </div>
         </div>
-        <button class="btn btn-ghost" id="btnMonthCsv">이 달 CSV 저장</button>
-      </div>
-
-      <section class="kpi-grid" id="monthGrid"></section>
+        <div class="table-wrap"><table class="data-table sum-table" id="monthSummary"></table></div>
+      </section>
 
       <section class="card">
         <div class="card-head">
@@ -142,7 +160,7 @@
             <span><i class="dot lv-none"></i>미수집</span>
           </div>
         </div>
-        <svg id="monthChart" class="chart" height="230" role="img" aria-label="일별 2기 환산 가동시간"></svg>
+        <div class="frame"><svg id="monthChart" class="chart" height="230" role="img" aria-label="일별 2기 환산 가동시간"></svg></div>
       </section>
 
       <section class="card">
@@ -161,29 +179,14 @@
 
       <section class="card">
         <div class="card-head"><h2>월별 비교</h2></div>
-        <div class="table-wrap"><table class="month-table" id="monthTable"></table></div>
-        <div class="hm-foot"><span>가동률은 1·2호기 상태가 모두 확인된 시간을 기준으로 계산합니다. 환산열량은 가동 중 항상 최대 열출력(300 Gcal/h)이라고 가정한 상한값입니다.</span></div>
+        <div class="table-wrap"><table class="data-table month-table" id="monthTable"></table></div>
+        <div class="hm-foot"><span>가동률은 1·2호기 상태가 모두 확인된 시간을 기준으로 계산합니다.</span></div>
       </section>
     </div>
 
-    <!-- 출처 -->
-    <section class="card" style="margin-bottom:0;">
-      <div class="card-head"><h2>데이터 출처와 계산 기준</h2></div>
-      <div class="audit-grid">
-        <div class="audit-item">
-          <div class="a-title"><span>가동 여부</span><span class="tag-ok">실측</span></div>
-          <div>공공데이터포털 한국환경공단 굴뚝 TMS의 ㈜에스파워 1·2호기 30분 자료. NOx가 측정되면 가동, ‘가동중지’면 정지, 점검·미수신은 확인불가로 봅니다. <span id="importNote"></span></div>
-        </div>
-        <div class="audit-item">
-          <div class="a-title"><span>환산열량</span><span class="tag-info">추정</span></div>
-          <div>2기 환산 가동시간 × 300 Gcal/h. TMS에는 열량이 없으므로, 가동 중 항상 최대 열출력이라고 가정한 상한값입니다.</div>
-        </div>
-      </div>
-    </section>
-
     <footer>휴세스(HUCES) 운영팀 · 에스파워 TMS 가동 현황</footer>
-  </div>
+  </main>
   <div id="tip" role="tooltip" hidden></div>
-  <script src="./assets/app.js?v=20261210b"></script>
+  <script src="./assets/app.js?v=20261211a"></script>
 </body>
 </html>

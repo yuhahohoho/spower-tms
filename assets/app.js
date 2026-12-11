@@ -35,14 +35,20 @@ function duration(min) {
 
 /* ---------------------------------------------------------------- 실시간 현황 */
 const STATUS = {
-  '가동': { cls: 'st-run', icon: '●' },
-  '정지': { cls: 'st-stop', icon: '■' },
-  '확인불가': { cls: 'st-unk', icon: '▲' },
-  '미수집': { cls: 'st-unk', icon: '▲' },
+  '가동': { cls: 'st-run', text: '가동' },
+  '정지': { cls: 'st-stop', text: '– 정지' },
+  '확인불가': { cls: 'st-unk', text: '▲ 확인불가' },
+  '미수집': { cls: 'st-unk', text: '▲ 미수집' },
 };
+const fullDt = s => `${s.slice(0, 4)}년 ${s.slice(5, 7)}월 ${s.slice(8, 10)}일(${'일월화수목금토'[new Date(s.slice(0, 10)).getUTCDay()]}) ${s.slice(11, 16)}`;
 
-function card(cls, title, value, sub) {
-  return `<div class="kpi ${cls}"><div class="k-label">${title}</div><div class="k-val">${value}</div><div class="k-sub">${sub}</div></div>`;
+// 가동시간 한 칸. 확인불가·미수집이 섞였으면 ※ (slots: 하루 중 어디까지 볼지, 30분 단위)
+function hoursCell(row, hours, slots = 48) {
+  if (!row?.source || hours == null) return '<td>-</td>';
+  const gap = row.units?.some(u => /[?.]/.test(u.slice(0, slots)));
+  const scaled = row.complete && row.observed_h < 24 && row.units;
+  const tip = `<b>${esc(row.label)}</b><br>${row.observed_h}시간분 확인${scaled ? '<br>24시간 기준으로 환산한 값' : ''}`;
+  return `<td><span class="hrs" data-tip="${esc(tip)}">${gap ? '<i>※</i> ' : ''}<b>${hours.toFixed(1)}</b> h</span></td>`;
 }
 
 function renderLive() {
@@ -53,35 +59,42 @@ function renderLive() {
   const pill = $('pillLive');
   pill.className = 'pill ' + (stale ? 'pill-warn' : 'pill-actual');
   pill.textContent = live.measured_at
-    ? `${stale ? '▲ 수집 지연' : '● 자동 수집 중'} · 최근 측정 ${shortDt(live.measured_at)} (${duration(ageMin)} 전)`
+    ? `${stale ? '▲ 수집 지연' : '● 자동 수집 중'} · ${duration(ageMin)} 전 측정값`
     : '▲ 수집된 자료 없음';
+  $('asOf').textContent = live.measured_at ? fullDt(live.measured_at) : '자료 없음';
+  $('topNote').innerHTML = live.first_at
+    ? `※ <b>${fullDt(live.first_at).slice(0, 13)}</b> 자료부터 조회 가능 · 측정값 ${num(live.slot_count)}회 누적` : '';
 
   showBanner(!live.measured_at ? '아직 수집된 TMS 자료가 없습니다.'
     : stale ? `마지막 측정값이 ${duration(ageMin)} 전 자료입니다. 아래 현황은 현재와 다를 수 있습니다.` : '');
 
-  const unitCards = live.units.map((u, i) => {
+  const today = days[days.length - 1], prev = days[days.length - 2];
+  const at = live.measured_at || '';
+  const slots = at.startsWith(today.iso_date) ? at.slice(11, 13) * 2 + (at.slice(14, 16) >= 30 ? 2 : 1) : 0;
+  const base = at ? `<small>${at.slice(5)} 기준</small>` : '';
+  const unitHeat = meta.max_hourly_gcal / live.units.length;
+
+  const rows = live.units.map((u, i) => {
     const st = STATUS[u.status] || STATUS['확인불가'];
-    const value = `<span class="${st.cls}">${st.icon} ${esc(u.status)}</span>`;
-    let sub = esc(u.raw) || '자료 없음';
-    if (u.nox != null) sub = `NOx ${u.nox.toFixed(2)} ppm (허용기준 ${meta.nox_limit_ppm} ppm)`;
+    let remark = '';
     if (u.since && u.since !== u.measured_at) {
       const span = duration((parseKst(u.measured_at) - parseKst(u.since)) / 60000);
-      sub += u.since_exact ? `<br>${shortDt(u.since)}부터 ${span}째` : `<br>확인된 것만 ${span}째`;
+      remark = u.since_exact ? `${shortDt(u.since)}부터 ${span}째` : `확인된 것만 ${span}째`;
     }
-    if (u.measured_at && u.measured_at !== live.measured_at) sub += `<br>${shortDt(u.measured_at)} 자료`;
-    return card(`k-u${i + 1}`, esc(u.name), value, sub);
+    if (u.measured_at && u.measured_at !== at) remark += `${remark && '<br>'}${shortDt(u.measured_at)} 자료`;
+    return `<tr>${i ? '' : `<th class="grp wide" rowspan="${live.units.length + 1}">에스파워</th>`}<th>${esc(u.name)}</th>` +
+      `<td><span class="st ${st.cls}">${esc(st.text)}</span></td>` +
+      `<td>${u.nox != null ? `<b>${u.nox.toFixed(2)}</b> ppm` : `<span class="dim">${esc(u.raw) || '-'}</span>`}</td>` +
+      hoursCell(today, today.unit_h?.[i], slots) + hoursCell(prev, prev?.unit_h?.[i]) +
+      `<td class="wide">${unitHeat} Gcal/h</td><td class="remark">${remark || '-'}</td></tr>`;
   });
-
-  const today = days[days.length - 1];
-  const todayCard = today.observed_h
-    ? card('k-rate', `오늘 가동시간 (${esc(today.label)})`, `${today.hours.toFixed(1)}h`,
-      `2기 환산 · 오늘 ${today.observed_h}시간분 수집됨<br>환산열량 최대 ${num(today.gcal)} Gcal`)
-    : card('k-rate', `오늘 가동시간 (${esc(today.label)})`, '-', '아직 오늘 자료가 없습니다');
-
-  const collectCard = card('k-act', '수집 현황', `${meta.complete_days} / ${meta.history_days}일`,
-    live.first_at ? `예측에 쓸 수 있는 날 수<br>${shortDt(live.first_at)}부터 ${num(live.slot_count)}회 측정값 누적` : '수집 대기 중');
-
-  $('liveGrid').innerHTML = unitCards.join('') + todayCard + collectCard;
+  const states = live.units.map(u => u.status);
+  const running = states.every(s => s === '가동' || s === '정지') ? `${states.filter(s => s === '가동').length}기 가동` : '-';
+  const gcal = today.source ? `오늘 환산열량<br>최대 ${num(today.gcal)} Gcal` : '-';
+  $('liveTable').innerHTML = `<thead><tr><th class="wide">사업장</th><th>구분</th><th>현재상태${base}</th><th>NOx 농도<small>허용기준 ${meta.nox_limit_ppm} ppm</small></th>` +
+    `<th>금일 가동시간${base}</th><th>전일 가동시간<small>${prev ? prev.iso_date.slice(5) : ''}</small></th><th class="wide">최대 열출력</th><th>비고</th></tr></thead>` +
+    `<tbody>${rows.join('')}<tr class="total"><th>2기 환산</th><td><b>${running}</b></td><td>-</td>${hoursCell(today, today.hours, slots)}${hoursCell(prev, prev?.hours)}` +
+    `<td class="wide">${meta.max_hourly_gcal} Gcal/h</td><td class="remark">${gcal}</td></tr></tbody>`;
 }
 
 function showBanner(msg) {
@@ -108,7 +121,7 @@ const hatchDefs = prefix => '<defs>' + Object.entries(DAY_COLOR).map(([k, c]) =>
   `<pattern id="${prefix}-${k}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${c}" opacity="0.22"/><rect width="2.2" height="6" fill="${c}"/></pattern>`).join('') + '</defs>';
 // 위쪽만 둥근 막대
 function bar(cx, w, top, bottom, attrs) {
-  const r = Math.min(4, w / 2, bottom - top);
+  const r = Math.min(2, w / 2, bottom - top);
   return r <= 0 ? '' : `<path d="M${cx - w / 2},${bottom}V${top + r}q0,${-r} ${r},${-r}h${w - 2 * r}q${r},0 ${r},${r}V${bottom}z" ${attrs}/>`;
 }
 
@@ -275,12 +288,17 @@ function renderMonth() {
   $('btnNextMonth').disabled = i === keys.length - 1;
 
   const rows = monthRows(month), t = aggregate(rows), mm = `${+month.slice(5)}월`;
-  const seen = `${num(Math.round(t.expected))}시간 중 ${num(Math.round(t.observed))}시간 확인 (${Math.round(ratio(t.observed, t.expected))}%)`;
-  $('monthGrid').innerHTML = !t.basis ? card('k-main', `${mm} 가동시간`, '-', '이 달에는 수집된 자료가 없습니다') :
-    card('k-main', `${mm} 가동시간 (2기 환산)`, `${t.hours.toFixed(1)}h`, `가동률 ${t.rate.toFixed(1)}%<br>${seen}`) +
-    card('k-u1', '1호기 가동시간', `${t.unit[0].toFixed(1)}h`, `가동률 ${t.unitRate[0].toFixed(1)}%`) +
-    card('k-u2', '2호기 가동시간', `${t.unit[1].toFixed(1)}h`, `가동률 ${t.unitRate[1].toFixed(1)}%`) +
-    card('k-range', `${mm} 환산열량 (최대)`, `${num(Math.round(t.gcal))} Gcal`, '가동시간 × 300 Gcal/h 상한값');
+  $('monthTitle').textContent = `${monthName(month)} 가동 현황`;
+  const group = `<th class="grp wide" rowspan="3">${mm}</th>`;
+  const seen = `<td class="remark" rowspan="3">${num(Math.round(t.expected))}시간 중<br>${num(Math.round(t.observed))}시간 (${Math.round(ratio(t.observed, t.expected))}%)</td>`;
+  const line = (name, hours, rate, gcal, head = '', tail = '', cls = '') =>
+    `<tr class="${cls}">${head}<th>${name}</th><td><b>${hours.toFixed(1)}</b> h</td><td><b>${rate.toFixed(1)}</b> %</td><td>${num(Math.round(gcal))} Gcal</td>${tail}</tr>`;
+  const unitGcal = data.meta.max_hourly_gcal / 2;
+  $('monthSummary').innerHTML = '<thead><tr><th class="wide">조회월</th><th>구분</th><th>가동시간</th><th>가동률</th><th>환산열량<small>최대</small></th><th>확인된 시간</th></tr></thead><tbody>' + (t.basis
+    ? line('1호기', t.unit[0], t.unitRate[0], t.unit[0] * unitGcal, group, seen) +
+      line('2호기', t.unit[1], t.unitRate[1], t.unit[1] * unitGcal) +
+      line('2기 환산', t.hours, t.rate, t.gcal, '', '', 'total')
+    : '<tr><td colspan="6" class="dim">이 달에는 수집된 자료가 없습니다</td></tr>') + '</tbody>';
 
   renderMonthChart(rows);
   $('monthHeatmap').innerHTML = heatmapHtml(rows);
@@ -355,7 +373,7 @@ function renderForecast() {
   $('legendAssumed').hidden = !assumed;
   $('basisNote').textContent = assumed
     ? `※ 빗금 막대 ${assumed}일은 실측이 아닌 가정 패턴입니다. TMS 자료가 하루 단위로 쌓이면 실측 평균으로 자동 교체됩니다.`
-    : '※ 최근 14일 TMS 실측의 같은 요일 평균 (없으면 평일·주말 평균)';
+    : `※ 최근 ${data.meta.history_days}일 중 충분히 수집된 ${data.meta.complete_days}일의 같은 요일 평균 (없으면 평일·주말 평균)`;
 
   const svg = $('barChart'), H = 140, W = chartWidth(svg, H), L = 38, B = 102, T = 20;
   const y = v => B - v / 100 * (B - T);
@@ -416,7 +434,8 @@ document.addEventListener('pointermove', ev => {
 // 숨겨진 화면은 폭을 알 수 없으므로 보이는 탭만 그린다
 function renderAll() {
   renderLive();
-  $('importNote').textContent = imported ? `${imported.map(d => d.slice(2).replaceAll('-', '.')).join('~')} 자료는 기존 TMS 홈페이지의 수집 기록을 불러온 것이며, 측정값이 비어 있던 시간은 정지로 추정했습니다.` : '';
+  $('importNote').hidden = !imported;
+  if (imported) $('importNote').innerHTML = `<b>과거 자료</b> : ${imported.map(d => d.slice(2).replaceAll('-', '.')).join('~')} 자료는 기존 TMS 홈페이지의 수집 기록을 불러온 것으로, 측정값이 비어 있던 시간은 정지로 추정`;
   if (view === 'month') { renderMonth(); return; }
   renderTwoWeeks(); renderTrend(); renderForecast(); renderActualChart();
 }
@@ -517,6 +536,7 @@ $('btnClearActual').addEventListener('click', () => { localStorage.removeItem(ST
 const yesterday = new Date(Date.now() - 86400e3);
 $('newActDate').value = `${pad2(yesterday.getMonth() + 1)}/${pad2(yesterday.getDate())}`;
 
+if (innerWidth <= 720) $('notes').open = false;   // 좁은 화면에서는 안내를 접어 둔다
 setView(viewFromHash());
 load();
 setInterval(load, REFRESH_MS);
@@ -528,4 +548,4 @@ new ResizeObserver(entries => {
   if (w === drawnWidth) return;
   drawnWidth = w;
   if (data) renderAll();
-}).observe(document.querySelector('.container'));
+}).observe(document.querySelector('main'));
