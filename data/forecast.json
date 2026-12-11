@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated_at": "2026-12-12 00:13",
+  "generated_at": "2026-12-12 00:43",
   "today": "2026-12-12",
   "period": "2026.12.12(토) ~ 12.18(금)",
   "max_hourly_gcal": 300.0,
@@ -10,38 +10,31 @@
   "history_days": 14
  },
  "live": {
-  "measured_at": "2026-12-11 23:00",
+  "measured_at": "2026-12-11 23:30",
   "first_at": "2026-10-01 11:00",
-  "slot_count": 3288,
+  "slot_count": 3289,
   "units": [
    {
     "name": "1호기",
     "status": "가동",
-    "nox": 5.02,
-    "raw": "5.02",
-    "measured_at": "2026-12-11 23:00",
+    "nox": 26.92,
+    "raw": "26.92",
+    "measured_at": "2026-12-11 23:30",
     "since": "2026-12-11 06:00",
     "since_exact": true
    },
    {
     "name": "2호기",
     "status": "가동",
-    "nox": 4.71,
-    "raw": "4.71",
-    "measured_at": "2026-12-11 23:00",
+    "nox": 4.82,
+    "raw": "4.82",
+    "measured_at": "2026-12-11 23:30",
     "since": "2026-12-11 05:30",
     "since_exact": true
    }
   ]
  },
  "trend": [
-  {
-   "t": "2026-12-08 23:00",
-   "u1": null,
-   "u2": null,
-   "s1": "정지",
-   "s2": "정지"
-  },
   {
    "t": "2026-12-08 23:30",
    "u1": null,
@@ -1049,6 +1042,13 @@
    "u2": 4.71,
    "s1": "가동",
    "s2": "가동"
+  },
+  {
+   "t": "2026-12-11 23:30",
+   "u1": 26.92,
+   "u2": 4.82,
+   "s1": "가동",
+   "s2": "가동"
   }
  ],
  "forecast": [
@@ -1112,14 +1112,14 @@
    "basis": "실측 동일 요일 2일 평균",
    "measured": true,
    "hours": 17.0,
-   "gcal": 5085,
-   "rate_pct": 70.6
+   "gcal": 5100,
+   "rate_pct": 70.8
   }
  ],
  "summary": {
-  "total_gcal": 28785,
+  "total_gcal": 28800,
   "total_hours": 96.0,
-  "avg_daily_gcal": 4112,
+  "avg_daily_gcal": 4114,
   "avg_rate_pct": 57.1,
   "weekday_rate_pct": 68.3,
   "weekend_rate_pct": 29.2,
