@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated_at": "2026-12-20 00:13",
+  "generated_at": "2026-12-20 00:53",
   "today": "2026-12-20",
   "period": "2026.12.20(일) ~ 12.26(토)",
   "max_hourly_gcal": 300.0,
@@ -10,38 +10,31 @@
   "history_days": 14
  },
  "live": {
-  "measured_at": "2026-12-19 23:00",
+  "measured_at": "2026-12-19 23:30",
   "first_at": "2026-10-01 11:00",
-  "slot_count": 3659,
+  "slot_count": 3660,
   "units": [
    {
     "name": "1호기",
     "status": "정지",
     "nox": null,
     "raw": "측정자료확인중(가동중지)",
-    "measured_at": "2026-12-19 23:00",
+    "measured_at": "2026-12-19 23:30",
     "since": "2026-12-19 23:00",
     "since_exact": true
    },
    {
     "name": "2호기",
     "status": "가동",
-    "nox": 4.09,
-    "raw": "4.09",
-    "measured_at": "2026-12-19 23:00",
+    "nox": 3.96,
+    "raw": "3.96",
+    "measured_at": "2026-12-19 23:30",
     "since": "2026-12-19 06:30",
     "since_exact": true
    }
   ]
  },
  "trend": [
-  {
-   "t": "2026-12-16 23:00",
-   "u1": null,
-   "u2": 4.69,
-   "s1": "정지",
-   "s2": "가동"
-  },
   {
    "t": "2026-12-16 23:30",
    "u1": null,
@@ -958,6 +951,13 @@
    "u2": 4.09,
    "s1": "정지",
    "s2": "가동"
+  },
+  {
+   "t": "2026-12-19 23:30",
+   "u1": null,
+   "u2": 3.96,
+   "s1": "정지",
+   "s2": "가동"
   }
  ],
  "forecast": [
@@ -1021,17 +1021,17 @@
    "basis": "실측 동일 요일 2일 평균",
    "measured": true,
    "hours": 15.2,
-   "gcal": 4560,
-   "rate_pct": 63.3
+   "gcal": 4545,
+   "rate_pct": 63.1
   }
  ],
  "summary": {
-  "total_gcal": 30975,
+  "total_gcal": 30960,
   "total_hours": 103.1,
-  "avg_daily_gcal": 4425,
-  "avg_rate_pct": 61.5,
+  "avg_daily_gcal": 4423,
+  "avg_rate_pct": 61.4,
   "weekday_rate_pct": 64.5,
-  "weekend_rate_pct": 54.0,
+  "weekend_rate_pct": 53.9,
   "max_day": {
    "date": "12/22(화)",
    "day_type": "평일",
