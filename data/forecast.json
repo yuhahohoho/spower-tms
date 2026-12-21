@@ -1,8 +1,8 @@
 {
  "meta": {
-  "generated_at": "2026-12-21 23:53",
-  "today": "2026-12-21",
-  "period": "2026.12.21(월) ~ 12.27(일)",
+  "generated_at": "2026-12-22 00:13",
+  "today": "2026-12-22",
+  "period": "2026.12.22(화) ~ 12.28(월)",
   "max_hourly_gcal": 300.0,
   "max_daily_gcal": 7200.0,
   "nox_limit_ppm": 25,
@@ -10,38 +10,31 @@
   "history_days": 14
  },
  "live": {
-  "measured_at": "2026-12-21 22:30",
+  "measured_at": "2026-12-21 23:00",
   "first_at": "2026-10-01 11:00",
-  "slot_count": 3754,
+  "slot_count": 3755,
   "units": [
    {
     "name": "1호기",
     "status": "가동",
-    "nox": 4.73,
-    "raw": "4.73",
-    "measured_at": "2026-12-21 22:30",
+    "nox": 4.66,
+    "raw": "4.66",
+    "measured_at": "2026-12-21 23:00",
     "since": "2026-12-21 14:30",
     "since_exact": true
    },
    {
     "name": "2호기",
     "status": "가동",
-    "nox": 4.25,
-    "raw": "4.25",
-    "measured_at": "2026-12-21 22:30",
+    "nox": 4.54,
+    "raw": "4.54",
+    "measured_at": "2026-12-21 23:00",
     "since": "2026-12-19 06:30",
     "since_exact": true
    }
   ]
  },
  "trend": [
-  {
-   "t": "2026-12-18 22:30",
-   "u1": null,
-   "u2": null,
-   "s1": "정지",
-   "s2": "정지"
-  },
   {
    "t": "2026-12-18 23:00",
    "u1": 47.08,
@@ -1049,26 +1042,24 @@
    "u2": 4.25,
    "s1": "가동",
    "s2": "가동"
+  },
+  {
+   "t": "2026-12-21 23:00",
+   "u1": 4.66,
+   "u2": 4.54,
+   "s1": "가동",
+   "s2": "가동"
   }
  ],
  "forecast": [
   {
-   "date": "12/21(월)",
+   "date": "12/22(화)",
    "day_type": "평일",
    "basis": "실측 동일 요일 1일 평균",
    "measured": true,
-   "hours": 9.7,
-   "gcal": 2910,
-   "rate_pct": 40.4
-  },
-  {
-   "date": "12/22(화)",
-   "day_type": "평일",
-   "basis": "실측 동일 요일 2일 평균",
-   "measured": true,
-   "hours": 17.6,
-   "gcal": 5295,
-   "rate_pct": 73.5
+   "hours": 19.2,
+   "gcal": 5760,
+   "rate_pct": 80.0
   },
   {
    "date": "12/23(수)",
@@ -1114,32 +1105,41 @@
    "hours": 12.8,
    "gcal": 3840,
    "rate_pct": 53.3
+  },
+  {
+   "date": "12/28(월)",
+   "day_type": "평일",
+   "basis": "실측 동일 요일 2일 평균",
+   "measured": true,
+   "hours": 14.8,
+   "gcal": 4440,
+   "rate_pct": 61.7
   }
  ],
  "summary": {
-  "total_gcal": 30915,
-  "total_hours": 103.0,
-  "avg_daily_gcal": 4416,
-  "avg_rate_pct": 61.3,
-  "weekday_rate_pct": 62.6,
+  "total_gcal": 32910,
+  "total_hours": 109.7,
+  "avg_daily_gcal": 4701,
+  "avg_rate_pct": 65.3,
+  "weekday_rate_pct": 68.1,
   "weekend_rate_pct": 58.2,
   "max_day": {
    "date": "12/22(화)",
    "day_type": "평일",
-   "basis": "실측 동일 요일 2일 평균",
-   "measured": true,
-   "hours": 17.6,
-   "gcal": 5295,
-   "rate_pct": 73.5
-  },
-  "min_day": {
-   "date": "12/21(월)",
-   "day_type": "평일",
    "basis": "실측 동일 요일 1일 평균",
    "measured": true,
-   "hours": 9.7,
-   "gcal": 2910,
-   "rate_pct": 40.4
+   "hours": 19.2,
+   "gcal": 5760,
+   "rate_pct": 80.0
+  },
+  "min_day": {
+   "date": "12/27(일)",
+   "day_type": "휴일",
+   "basis": "실측 동일 요일 2일 평균",
+   "measured": true,
+   "hours": 12.8,
+   "gcal": 3840,
+   "rate_pct": 53.3
   },
   "measured_days": 7,
   "assumed_days": 0
