@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated_at": "2026-12-29 00:11",
+  "generated_at": "2026-12-29 00:41",
   "today": "2026-12-29",
   "period": "2026.12.29(화) ~ 01.04(월)",
   "max_hourly_gcal": 300.0,
@@ -10,16 +10,16 @@
   "history_days": 14
  },
  "live": {
-  "measured_at": "2026-12-28 23:00",
+  "measured_at": "2026-12-28 23:30",
   "first_at": "2026-10-01 11:00",
-  "slot_count": 4080,
+  "slot_count": 4081,
   "units": [
    {
     "name": "1호기",
     "status": "정지",
     "nox": null,
     "raw": "측정자료확인중(가동중지)",
-    "measured_at": "2026-12-28 23:00",
+    "measured_at": "2026-12-28 23:30",
     "since": "2026-12-28 22:00",
     "since_exact": true
    },
@@ -28,20 +28,13 @@
     "status": "정지",
     "nox": null,
     "raw": "측정자료확인중(가동중지)",
-    "measured_at": "2026-12-28 23:00",
+    "measured_at": "2026-12-28 23:30",
     "since": "2026-12-28 21:30",
     "since_exact": true
    }
   ]
  },
  "trend": [
-  {
-   "t": "2026-12-25 23:00",
-   "u1": null,
-   "u2": 7.76,
-   "s1": "정지",
-   "s2": "가동"
-  },
   {
    "t": "2026-12-25 23:30",
    "u1": null,
@@ -1049,6 +1042,13 @@
    "u2": null,
    "s1": "정지",
    "s2": "정지"
+  },
+  {
+   "t": "2026-12-28 23:30",
+   "u1": null,
+   "u2": null,
+   "s1": "정지",
+   "s2": "정지"
   }
  ],
  "forecast": [
@@ -1076,8 +1076,8 @@
    "basis": "실측 평일 7일 평균",
    "measured": true,
    "hours": 15.9,
-   "gcal": 4783,
-   "rate_pct": 66.4
+   "gcal": 4766,
+   "rate_pct": 66.2
   },
   {
    "date": "01/01(금)",
@@ -1111,17 +1111,17 @@
    "day_type": "평일",
    "basis": "실측 동일 요일 2일 평균",
    "measured": true,
-   "hours": 17.8,
-   "gcal": 5340,
-   "rate_pct": 74.2
+   "hours": 17.6,
+   "gcal": 5280,
+   "rate_pct": 73.3
   }
  ],
  "summary": {
-  "total_gcal": 32848,
-  "total_hours": 109.4,
-  "avg_daily_gcal": 4693,
-  "avg_rate_pct": 65.2,
-  "weekday_rate_pct": 67.5,
+  "total_gcal": 32771,
+  "total_hours": 109.2,
+  "avg_daily_gcal": 4682,
+  "avg_rate_pct": 65.0,
+  "weekday_rate_pct": 67.3,
   "weekend_rate_pct": 59.3,
   "max_day": {
    "date": "12/29(화)",
