@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated_at": "2026-12-30 00:11",
+  "generated_at": "2026-12-30 00:41",
   "today": "2026-12-30",
   "period": "2026.12.30(수) ~ 01.05(화)",
   "max_hourly_gcal": 300.0,
@@ -10,38 +10,31 @@
   "history_days": 14
  },
  "live": {
-  "measured_at": "2026-12-29 23:00",
+  "measured_at": "2026-12-29 23:30",
   "first_at": "2026-10-01 11:00",
-  "slot_count": 4128,
+  "slot_count": 4129,
   "units": [
    {
     "name": "1호기",
     "status": "가동",
-    "nox": 4.85,
-    "raw": "4.85",
-    "measured_at": "2026-12-29 23:00",
+    "nox": 4.68,
+    "raw": "4.68",
+    "measured_at": "2026-12-29 23:30",
     "since": "2026-12-29 16:00",
     "since_exact": true
    },
    {
     "name": "2호기",
     "status": "가동",
-    "nox": 4.67,
-    "raw": "4.67",
-    "measured_at": "2026-12-29 23:00",
+    "nox": 4.55,
+    "raw": "4.55",
+    "measured_at": "2026-12-29 23:30",
     "since": "2026-12-29 16:30",
     "since_exact": true
    }
   ]
  },
  "trend": [
-  {
-   "t": "2026-12-26 23:00",
-   "u1": 4.99,
-   "u2": 5.62,
-   "s1": "가동",
-   "s2": "가동"
-  },
   {
    "t": "2026-12-26 23:30",
    "u1": 5.14,
@@ -1049,6 +1042,13 @@
    "u2": 4.67,
    "s1": "가동",
    "s2": "가동"
+  },
+  {
+   "t": "2026-12-29 23:30",
+   "u1": 4.68,
+   "u2": 4.55,
+   "s1": "가동",
+   "s2": "가동"
   }
  ],
  "forecast": [
@@ -1066,9 +1066,9 @@
    "day_type": "평일",
    "basis": "실측 평일 7일 평균",
    "measured": true,
-   "hours": 15.1,
-   "gcal": 4539,
-   "rate_pct": 63.0
+   "hours": 15.2,
+   "gcal": 4551,
+   "rate_pct": 63.2
   },
   {
    "date": "01/01(금)",
@@ -1111,17 +1111,17 @@
    "day_type": "평일",
    "basis": "실측 동일 요일 2일 평균",
    "measured": true,
-   "hours": 15.9,
-   "gcal": 4755,
-   "rate_pct": 66.0
+   "hours": 16.0,
+   "gcal": 4800,
+   "rate_pct": 66.7
   }
  ],
  "summary": {
-  "total_gcal": 31764,
-  "total_hours": 105.9,
-  "avg_daily_gcal": 4538,
-  "avg_rate_pct": 63.0,
-  "weekday_rate_pct": 64.5,
+  "total_gcal": 31821,
+  "total_hours": 106.1,
+  "avg_daily_gcal": 4546,
+  "avg_rate_pct": 63.1,
+  "weekday_rate_pct": 64.7,
   "weekend_rate_pct": 59.3,
   "max_day": {
    "date": "12/30(수)",
